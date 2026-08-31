@@ -86,6 +86,13 @@ foreach ($_POST['#file'] as $i => $file) {
     $cpu_max_temp = '';
   }
 
+  // Mover/Parity Check Override
+  $array_override_enable = $_POST['array_override_enable'][$i] ?? '0';
+  $array_override_percent_raw = $_POST['array_override_percent'][$i] ?? '';
+  $array_override_percent = is_numeric($ao = preg_replace('/[^0-9]/', '', $array_override_percent_raw)) ? intval($ao) : 100;
+  $array_override_percent = max(0, min(100, $array_override_percent));
+  $array_override_pwm = (int) round($array_override_percent * 255 / 100);
+
   // Custom Name 不能为空
   if ($custom === '') {
     ob_clean();
@@ -195,6 +202,8 @@ foreach ($_POST['#file'] as $i => $file) {
     'cpu_sensor'    => $cpu_sensor,
     'cpu_min_temp'  => $cpu_min_temp,
     'cpu_max_temp'  => $cpu_max_temp,
+    'array_override_enable' => $array_override_enable,
+    'array_override_pwm'    => $array_override_pwm,
   ];
 
   $content = '';

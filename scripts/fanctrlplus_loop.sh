@@ -31,6 +31,22 @@ plugin="fanctrlplus"
 custom="${custom:-$(basename "$cfg_file" .cfg)}"
 controller_enable="${controller}_enable"
 
+# ===== Mover / Parity Check Override =====
+array_override_enable="${array_override_enable:-0}"
+array_override_pwm="${array_override_pwm:-$max}"
+
+array_op_label() {
+  if pgrep -x mover >/dev/null 2>&1; then
+    echo "Mover"
+    return
+  fi
+  local resync
+  resync=$(/usr/local/sbin/mdcmd status 2>/dev/null | grep -Po '^mdResync=\K[0-9]+')
+  if [[ -n "$resync" && "$resync" -gt 0 ]]; then
+    echo "Parity"
+  fi
+}
+
 # 推导 RPM 读取路径
 if [[ "$controller" =~ pwm([0-9]+)$ ]]; then
   fan_index="${BASH_REMATCH[1]}"
@@ -136,6 +152,16 @@ while true; do
   if [[ "$max_temp" == "*" ]]; then
     pwm_val="$idle_pwm_abs"
     temp_origin="(Idle)"
+  fi
+
+  # Mover/Parity Check 覆盖：优先级最高，覆盖所有温控与 idle 结果
+  if [[ "$array_override_enable" == "1" ]]; then
+    array_op="$(array_op_label)"
+    if [[ -n "$array_op" ]]; then
+      pwm_val="$array_override_pwm"
+      max_temp="*"
+      temp_origin="($array_op)"
+    fi
   fi
 
   # 每轮都写入 Dashboard 缓存
