@@ -152,6 +152,8 @@ switch ($op) {
     cpu_sensor=""
     cpu_min_temp=""
     cpu_max_temp=""
+    array_override_enable="0"
+    array_override_pwm="255"
     INI
     );
 

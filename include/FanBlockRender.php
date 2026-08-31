@@ -24,6 +24,10 @@ function render_fan_block($cfg, $i, $pwms, $disks, $pwm_labels, $cpu_sensors) {
   $idle_abs = isset($cfg['idle']) && is_numeric($cfg['idle']) ? (int)$cfg['idle'] : 0;
   $idle_pct = round($idle_abs * 100 / 255) . '%';
 
+  $array_override_enable = ($cfg['array_override_enable'] ?? '0') == '1';
+  $array_override_pwm_raw = isset($cfg['array_override_pwm']) && is_numeric($cfg['array_override_pwm']) ? $cfg['array_override_pwm'] : 255;
+  $array_override_pct = round($array_override_pwm_raw * 100 / 255) . '%';
+
   ob_start();
   ?>
   <div class="fan-block" data-index="<?=$i?>" data-file="<?=htmlspecialchars($cfg['file'])?>">
@@ -190,6 +194,32 @@ function render_fan_block($cfg, $i, $pwms, $disks, $pwm_labels, $cpu_sensors) {
                   data-label="<?=htmlspecialchars($cfg['custom'] ?? '')?>">
               <span class="fa fa-refresh fcp-fs-13"></span> Run Now
             </span>
+          </td>
+        </tr>
+
+        <!-- Mover / Parity Check Override -->
+        <tr>
+          <td class="fcp-help-cursor" title="When enabled, this fan runs at the fixed speed below whenever Unraid's Mover or a parity check/sync/rebuild is active, overriding the normal Disk/CPU calculation.">Override on Mover/Parity Check:</td>
+          <td>
+            <select id="array-override-enable-<?=$i?>" name="array_override_enable[<?=$i?>]" class="fcp-enable-select" onchange="handleArrayOverrideChange(this, <?=$i?>);">
+              <option value="0" <?=!$array_override_enable ? 'selected' : ''?>>Disabled</option>
+              <option value="1" <?=$array_override_enable ? 'selected' : ''?>>Enabled</option>
+            </select>
+          </td>
+        </tr>
+
+        <tr class="array-override-control array-override-control-<?=$i?>">
+          <td class="array-override-label fcp-help-cursor" title="Fixed fan speed to use while Mover or a parity check/sync/rebuild is running.">Override Speed:</td>
+          <td>
+            <input type="text"
+                  id="array_override_percent_input_<?=$i?>"
+                  name="array_override_percent[<?=$i?>]"
+                  inputmode="numeric"
+                  class="array-override-input fcp-input-fullleft"
+                  value="<?=$array_override_pct?>"
+                  title="Override speed: <?=$array_override_pct?> = <?=htmlspecialchars($array_override_pwm_raw)?> PWM"
+                  placeholder="Speed %"
+                  <?=!$array_override_enable ? 'disabled' : ''?>>
           </td>
         </tr>
 
